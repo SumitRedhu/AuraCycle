@@ -23,12 +23,13 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   build-and-release:
     name: Test, Build APK & Publish Release
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -86,7 +87,7 @@ jobs:
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
+        run: ./gradlew :app:testDebugUnitTest
 
       - name: Build APK (Signed Release when secrets configured, Debug fallback otherwise)
         env:
@@ -99,14 +100,14 @@ jobs:
             echo "Building signed release APK using repository secrets..."
             printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_PATH"
             test -s "$KEYSTORE_PATH"
-            ./gradlew :app:assembleRelease --no-daemon \
+            ./gradlew :app:assembleRelease \
               -PappVersionCode="${{ steps.release_meta.outputs.version_code }}" \
               -PappVersionName="${{ steps.release_meta.outputs.version_name }}"
             cp app/build/outputs/apk/release/app-release.apk dist/AuraCycle-release.apk
             rm -f "$KEYSTORE_PATH"
           else
             echo "Release signing secrets not configured; building debug APK fallback..."
-            ./gradlew :app:assembleDebug --no-daemon \
+            ./gradlew :app:assembleDebug \
               -PappVersionCode="${{ steps.release_meta.outputs.version_code }}" \
               -PappVersionName="${{ steps.release_meta.outputs.version_name }}"
             cp app/build/outputs/apk/debug/app-debug.apk dist/AuraCycle-debug.apk
