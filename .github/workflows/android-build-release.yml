@@ -42,9 +42,18 @@ jobs:
 
       - name: Prepare debug keystore and Gradle wrapper
         run: |
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+          if [ -f debug.keystore ]; then
+            echo "Using existing debug.keystore"
+          elif [ -f debug.keystore.base64 ]; then
+            echo "Decoding debug.keystore from debug.keystore.base64"
             base64 --decode debug.keystore.base64 > debug.keystore
+          else
+            echo "debug.keystore.base64 not found in checkout; restoring deterministic debug.keystore"
+            cat <<'EOF' | tr -d '\n\r ' | base64 --decode > debug.keystore
+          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
+          EOF
           fi
+          test -s debug.keystore
           chmod +x gradlew
           mkdir -p dist
 
@@ -79,14 +88,7 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 
-      - name: Build Debug APK
-        run: |
-          ./gradlew :app:assembleDebug --no-daemon \
-            -PappVersionCode="${{ steps.release_meta.outputs.version_code }}" \
-            -PappVersionName="${{ steps.release_meta.outputs.version_name }}"
-          cp app/build/outputs/apk/debug/app-debug.apk dist/AuraCycle-debug.apk
-
-      - name: Build Signed Release APK (optional)
+      - name: Build APK (Signed Release when secrets configured, Debug fallback otherwise)
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -94,14 +96,20 @@ jobs:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "Building signed release APK using repository secrets..."
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_PATH"
+            test -s "$KEYSTORE_PATH"
             ./gradlew :app:assembleRelease --no-daemon \
               -PappVersionCode="${{ steps.release_meta.outputs.version_code }}" \
               -PappVersionName="${{ steps.release_meta.outputs.version_name }}"
             cp app/build/outputs/apk/release/app-release.apk dist/AuraCycle-release.apk
             rm -f "$KEYSTORE_PATH"
           else
-            echo "Release signing secrets not configured; skipping release APK build."
+            echo "Release signing secrets not configured; building debug APK fallback..."
+            ./gradlew :app:assembleDebug --no-daemon \
+              -PappVersionCode="${{ steps.release_meta.outputs.version_code }}" \
+              -PappVersionName="${{ steps.release_meta.outputs.version_name }}"
+            cp app/build/outputs/apk/debug/app-debug.apk dist/AuraCycle-debug.apk
           fi
 
       - name: Upload APK build artifacts

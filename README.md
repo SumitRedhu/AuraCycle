@@ -12,9 +12,9 @@ Private, offline-first menstrual cycle, symptom, energy, cervical fluid, and pil
 
 Every push to `main` / `master`, manual workflow dispatch, or `v*` tag push runs `.github/workflows/android-build-release.yml`:
 
-1. Decodes the repository's tracked `debug.keystore.base64` so every `AuraCycle-debug.apk` is signed with the same key (no GitHub secrets required).
+1. Uses your private release keystore secrets (`RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`) when configured to publish `AuraCycle-release.apk`, or falls back to the repository debug keystore (`AuraCycle-debug.apk`) when secrets are absent.
 2. Stamps each build with an incrementing `versionCode` (GitHub run number) and matching `versionName` (`1.0.<run_number>` or your pushed `v*` tag) so in-place updates work cleanly.
-3. Runs `./gradlew :app:testDebugUnitTest`, uploads `auracycle-apks`, and publishes a GitHub Release with `AuraCycle-debug.apk` attached.
+3. Runs `./gradlew :app:testDebugUnitTest`, uploads `auracycle-apks`, and publishes a GitHub Release with the APK attached for Obtainium.
 
 ### Updating with Obtainium
 
