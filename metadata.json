@@ -1,0 +1,6 @@
+{
+  "name": "AuraCycle",
+  "description": "A calm period and cycle tracker for periods, 4 cycle phases, daily flow, symptoms, mood, water intake, pill reminders, fertility calendar, and a 4-digit PIN lock.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
